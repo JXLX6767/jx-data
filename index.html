@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>JX</title><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="JX"><meta name="theme-color" content="#0c1220">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#0c1220;color:#e8ecff;font:17px/1.65 -apple-system,"Leelawadee UI",Tahoma,sans-serif;padding:24px max(24px,env(safe-area-inset-left))}main{max-width:430px;width:100%;text-align:center}h1{font-size:26px;margin:0 0 10px;color:#ffe08a}p{margin:0 0 14px}ol{text-align:left;padding-left:26px;margin:0 0 16px}li{margin:7px 0}button{font:600 18px/1.5 inherit;font-family:inherit;width:100%;padding:13px;border-radius:12px;border:0;background:#5fe0c0;color:#04201a;margin:5px 0}button.q{background:none;color:#a8b4dc;font-size:15px}u{display:block;height:10px;border-radius:9px;background:#1c2750;overflow:hidden;margin:14px 0}u i{display:block;height:100%;width:0;background:#5fe0c0}#e{color:#ff9a8a}[hidden]{display:none!important}</style></head>
+<body><main id="m"></main><input type="file" id="f" hidden>
+<script>
+(function(){
+  const L=localStorage,m=document.getElementById('m'),f=document.getElementById('f'),root=new URL('./',location.href).pathname,alone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  const show=h=>{m.innerHTML=h},on=(i,g)=>{const e=document.getElementById(i);if(e)e.onclick=g};
+  const TX={js:'text/javascript',css:'text/css',html:'text/html'};
+  async function sw(){if(!('serviceWorker'in navigator)||!window.caches)throw Error('เบราว์เซอร์นี้ใช้ไม่ได้ เปิดด้วย Safari แบบปกติ (ไม่ใช่แท็บส่วนตัว)');await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready}
+  async function go(){
+    show('<h1>JX</h1><p>กำลังเปิด...</p>');await sw();const c=await caches.open('ptr'),nx=L.getItem('mob_next');
+    if(nx){const old=L.getItem('mob_run');await c.put(root+'ptr',new Response(nx));L.setItem('mob_run',nx);L.removeItem('mob_next');L.setItem('mob_try','0');if(old&&old!==nx)await caches.delete('u-'+old)}
+    const n=+(L.getItem('mob_try')||0);if(n>=3&&L.getItem('mob_run')!==L.getItem('mob_base')){L.setItem('mob_bad',L.getItem('mob_run'));L.setItem('mob_run',L.getItem('mob_base'));await c.delete(root+'ptr');L.setItem('mob_try','0')}else L.setItem('mob_try',String(n+1));
+    location.replace('g/index.html');
+  }
+  function pick(msg){show('<h1>เลือกไฟล์ของคุณ</h1><p>ทำครั้งเดียว ครั้งต่อไปเปิดได้เลยแม้ไม่มีเน็ต</p>'+(msg?'<p id="e"></p>':'')+'<button id="b">เลือกไฟล์</button>');if(msg)document.getElementById('e').textContent=msg;on('b',()=>f.click())}
+  const db=()=>new Promise((r,j)=>{const o=indexedDB.open('knart',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>r(o.result);o.onerror=()=>j(o.error)});
+  async function take(file){
+    show('<h1>กำลังติดตั้ง</h1><p>อย่าเพิ่งสลับไปแอปอื่น</p><u><i id="i"></i></u><p id="n">0%</p>');const bar=x=>{document.getElementById('i').style.width=x*100+'%';document.getElementById('n').textContent=Math.floor(x*100)+'%'};
+    try{
+      const h=new Uint8Array(await file.slice(0,8).arrayBuffer());if(String.fromCharCode(...h.subarray(0,4))!=='KNM1')throw Error('ไฟล์นี้ใช้ไม่ได้ เลือกไฟล์ที่ได้รับมา');
+      const n=new DataView(h.buffer).getUint32(4,true),H=JSON.parse(await file.slice(8,8+n).text());let o=8+n;const all=H.files.reduce((a,q)=>a+q[1],0)+H.art.reduce((a,q)=>a+q[2]+q[3],0);if(file.size!==o+all)throw Error('ไฟล์มาไม่ครบ ลองดาวน์โหลดใหม่');
+      await sw();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+      L.removeItem('mob_base');for(const k of await caches.keys())if(k==='base'||k==='ptr'||k.startsWith('u-'))await caches.delete(k);const C=await caches.open('base');let d=0;
+      for(const[k,z]of H.files){const b=await file.slice(o,o+z).arrayBuffer();if(b.byteLength!==z)throw Error('อ่านไฟล์ไม่ครบ');await C.put(root+'g/'+k,new Response(b,{headers:{'content-type':TX[k.split('.').pop()]||'application/octet-stream'}}));o+=z;d+=z;bar(d/all)}
+      try{const D=await db();for(let i=0;i<H.art.length;i+=40){const g=[];for(const[id,hs,a,b,ty]of H.art.slice(i,i+40)){const A=new Blob([await file.slice(o,o+a).arrayBuffer()],{type:ty});o+=a;if(b){g.push([id,{h:hs,b:[A,new Blob([await file.slice(o,o+b).arrayBuffer()],{type:ty})]}]);o+=b}else g.push([id,{h:hs,b:A}]);d+=a+b}await new Promise((r,j)=>{const t=D.transaction('a','readwrite'),s=t.objectStore('a');g.forEach(q=>s.put(q[1],q[0]));t.oncomplete=r;t.onerror=t.onabort=()=>j(t.error)});bar(d/all)}D.close()}catch(x){console.warn(x)}
+      L.setItem('mob_key',JSON.stringify(H.key));L.setItem('mob_run',H.v);for(const k of['mob_next','mob_bad'])L.removeItem(k);L.setItem('mob_try','0');L.setItem('mob_base',H.v);
+      show('<h1>ติดตั้งแล้ว</h1><p>หมุนเครื่องเป็นแนวนอนได้เลย</p><button id="s">เริ่ม</button>');on('s',go);
+    }catch(x){pick(/quota/i.test(x&&x.name)?'พื้นที่ในเครื่องไม่พอ ต้องว่างราว 300 MB':x&&x.message||'ติดตั้งไม่สำเร็จ')}
+  }
+  f.onchange=()=>{const x=f.files[0];f.value='';if(x)take(x)};
+  function start(){if(L.getItem('mob_base'))go().catch(x=>pick(x.message));else pick()}
+  if(ios&&!alone){show('<h1>เพิ่มไว้หน้าจอโฮมก่อน</h1><ol><li>กดปุ่มแชร์ของ Safari</li><li>เลือก "เพิ่มไปยังหน้าจอโฮม"</li><li>เปิดจากไอคอน JX บนหน้าจอโฮม</li></ol>');sw().catch(()=>{})}else start();
+})();
+</script></body></html>
